@@ -1,7 +1,7 @@
 import pygame
 from text import Text
 class Menu:
-    menuoptions = ["Solo Mode", "Coop", "Online","Options"]
+    menuoptions = ["Solo Mode", "Coop", "Log In","Options"]
     adjust = 30
     def __init__(self,width,height,screen):
         self.screen = screen
@@ -32,10 +32,10 @@ class Menu:
         self.coopmoderect = self.coopmode.get_rect()
         self.coopmoderect.midleft = (50, 100)
         self.screen.blit(self.coopmode, self.coopmoderect)
-        self.onlinemode = self.font.render(self.menuoptions[2],True, self.colourstates[self.three])
-        self.onlinemoderect = self.onlinemode.get_rect()
-        self.onlinemoderect.midleft = (50,150)
-        self.screen.blit(self.onlinemode, self.onlinemoderect)
+        self.loginmode = self.font.render(self.menuoptions[2],True, self.colourstates[self.three])
+        self.loginmoderect = self.loginmode.get_rect()
+        self.loginmoderect.midleft = (50,150)
+        self.screen.blit(self.loginmode, self.loginmoderect)
         self.option = self.font.render(self.menuoptions[3],True,self.colourstates[self.four])
         self.optionrect = self.option.get_rect()
         self.optionrect.midleft = (50, 200)
