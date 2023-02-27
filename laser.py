@@ -33,7 +33,9 @@ class AlienLaser(pygame.sprite.Sprite):
         super().__init__()
         self.image = pygame.image.load('./assets/laser.png').convert_alpha()
         self.rect = self.image.get_rect(center = spawnpoint)
-
+        self.create_mask()
+    def create_mask(self):
+        self.mask = pygame.mask.from_surface(self.image)
     def update(self):
         self.rect.y += 5
         

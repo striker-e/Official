@@ -25,6 +25,9 @@ class Player(pygame.sprite.Sprite):
         self.lasers = pygame.sprite.Group()
         self.position = pygame.math.Vector2(pos)
         self.rect = self.base_image.get_rect(midbottom = self.position)
+        self.create_mask()
+    def create_mask(self):
+        self.mask = pygame.mask.from_surface(self.image)
     def get_input(self):
         keys = pygame.key.get_pressed()
         if keys[self.keys[0]]:
@@ -85,4 +88,4 @@ class Player(pygame.sprite.Sprite):
         self.restrictmovement(leftconstraint,rightconstraint)
         self.charge()
         self.lasers.update()
-        self.mask = pygame.mask.from_surface(self.image)
+        #self.mask = pygame.mask.from_surface(self.image)

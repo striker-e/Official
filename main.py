@@ -10,6 +10,7 @@ from optionsmenu import OptionsMenu
 from text import Text
 from login import LoginMenu
 import random
+from pygame.sprite import collide_mask
 class Game:
     #Game Class Constructor,Creates Gamescreen with the initial resolution and positions it correctly, creates only one player object. Creates aliens once.
     def __init__(self,width,height,screen,option = False):
@@ -134,6 +135,22 @@ class Game:
             self.all_aliens = self.aliens.sprites()
             # self.gameover.val = 2
             # self.gameend()
+        # for alienlaser in self.alien_lasers:
+        #     if not self.gamescreen.gamewindow.contains(alienlaser.rect):
+        #         alienlaser.kill()
+        #     if pygame.sprite.collide_mask(alienlaser,self.player):
+        #         alienlaser.kill()
+        #         self.player.kill()
+        #         self.gameover.val = False
+        #         self.gameend()
+        #     elif self.option and pygame.sprite.collide_mask(alienlaser,self.player2):
+        #         alienlaser.kill()
+        #         self.player2.kill()
+        #         self.gameover.val = True
+        #         self.gameend()
+            # Draw sprite masks for debugging
+            pygame.draw.rect(self.gamescreen.screen, (255, 0, 0), alienlaser.rect, 1)
+            pygame.draw.rect(self.gamescreen.screen, (0, 255, 0), self.player.rect, 1)
         for alienlaser in self.alien_lasers:
             if not self.gamescreen.gamewindow.contains(alienlaser.rect):
                 alienlaser.kill()
