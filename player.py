@@ -88,4 +88,4 @@ class Player(pygame.sprite.Sprite):
         self.restrictmovement(leftconstraint,rightconstraint)
         self.charge()
         self.lasers.update()
-        #self.mask = pygame.mask.from_surface(self.image)
+        self.mask = pygame.mask.from_surface(self.image)

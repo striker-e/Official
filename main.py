@@ -87,7 +87,7 @@ class Game:
                 for alien in self.aliens:
                     laser_mask = laser.mask
                     alien_mask = alien.mask
-                    offset = (round(alien.rect.x - laser.rect.x), round(alien.rect.y - laser.rect.y))
+                    offset = (int(alien.rect.x - laser.rect.x), int(alien.rect.y - laser.rect.y))
                     overlap_area = laser_mask.overlap_area(alien_mask, offset)
                     if overlap_area:
                         alien.kill()
@@ -135,35 +135,38 @@ class Game:
             self.all_aliens = self.aliens.sprites()
             # self.gameover.val = 2
             # self.gameend()
-        # for alienlaser in self.alien_lasers:
-        #     if not self.gamescreen.gamewindow.contains(alienlaser.rect):
-        #         alienlaser.kill()
-        #     if pygame.sprite.collide_mask(alienlaser,self.player):
-        #         alienlaser.kill()
-        #         self.player.kill()
-        #         self.gameover.val = False
-        #         self.gameend()
-        #     elif self.option and pygame.sprite.collide_mask(alienlaser,self.player2):
-        #         alienlaser.kill()
-        #         self.player2.kill()
-        #         self.gameover.val = True
-        #         self.gameend()
-            # Draw sprite masks for debugging
-            pygame.draw.rect(self.gamescreen.screen, (255, 0, 0), alienlaser.rect, 1)
-            pygame.draw.rect(self.gamescreen.screen, (0, 255, 0), self.player.rect, 1)
         for alienlaser in self.alien_lasers:
             if not self.gamescreen.gamewindow.contains(alienlaser.rect):
                 alienlaser.kill()
-            if pygame.sprite.spritecollide(alienlaser,self.player,False):
+            if pygame.sprite.collide_mask(alienlaser,self.player.sprite):
                 alienlaser.kill()
                 self.player.sprite.kill()
                 self.gameover.val = False
                 self.gameend()
-            elif self.option and pygame.sprite.spritecollide(alienlaser,self.player2,False):
+                return 
+            elif self.option and pygame.sprite.collide_mask(alienlaser,self.player2.sprite):
                 alienlaser.kill()
                 self.player2.sprite.kill()
                 self.gameover.val = True
                 self.gameend()
+                return
+            #Draw sprite masks for debugging
+            # alienlaser_mask = pygame.mask.from_surface(alienlaser.image)
+            # self.gamescreen.screen.blit(alienlaser_mask.to_surface(), alienlaser.rect)
+            # self.gamescreen.screen.blit(self.player.sprite.mask.to_surface(), self.player.sprite.rect)
+        # for alienlaser in self.alien_lasers:
+        #     if not self.gamescreen.gamewindow.contains(alienlaser.rect):
+        #         alienlaser.kill()
+        #     if pygame.sprite.spritecollide(alienlaser,self.player,False):
+        #         alienlaser.kill()
+        #         self.player.sprite.kill()
+        #         self.gameover.val = False
+        #         self.gameend()
+        #     elif self.option and pygame.sprite.spritecollide(alienlaser,self.player2,False):
+        #         alienlaser.kill()
+        #         self.player2.sprite.kill()
+        #         self.gameover.val = True
+        #         self.gameend()
                 
     def gameend(self):
         self.gameover.draw(self.gamescreen.score)
@@ -231,12 +234,16 @@ if __name__ == "__main__":
                 pygame.quit()
                 sys.exit()
             elif event.type == pygame.VIDEORESIZE: #Upon resize, sets width and height but doesn't let window be smaller than 800 x 600 for better usability.
-                new_width = max(800,event.size[0])
-                new_height = max(600,event.size[1])
-                screen = pygame.display.set_mode((new_width,new_height),pygame.RESIZABLE)
-                width,height = screen.get_width(),screen.get_height()
-                game.width, game.height = width,height
-                # changed this as would make gamescreen be scaled twice.
+                if event.type == pygame.VIDEORESIZE:
+                    new_width = max(800, event.w)
+                    new_height = max(600, event.h)
+                    screen = pygame.display.set_mode((new_width, new_height), pygame.RESIZABLE)
+                    width, height = screen.get_size()
+                    game.width, game.height = width, height
+                    for item in [mainmenu, pausemenu, optionsmenu, loginmenu]:
+                        item.width = width
+                        item.height = height
+                        item.screen = screen
             elif event.type == pygame.KEYDOWN: #Key Checks
                 if event.key == pygame.K_DOWN and not gameoverstate and not running and not optionsstate:
                     mainmenu.change(True)
@@ -294,14 +301,14 @@ if __name__ == "__main__":
         if gameoverstate:
             game.gameover.draw(game.gamescreen.score)
         elif optionsstate:
-            optionsmenu.draw()
             list = game.gameover.topfive() #[score:username\n,score:username\n]
-            yvalues = [height * 0.30,height * 0.40,height*0.50,height*0.60,height*0.70]
-            highscore = Text("Highscores Below",(width * 0.80,height * 0.20),displayscreen,"red",1,24)
-            highscore.draw()
-            for i in range(len(list)):
-                text = Text(list[i].split(":")[0] + " " + (list[i].split(":")[1]).split("\n")[0],(width * 0.80,yvalues[i]),displayscreen,"blue",1,32)
-                text.draw()
+            optionsmenu.draw(list)
+            # yvalues = [height * 0.30,height * 0.40,height*0.50,height*0.60,height*0.70]
+            # highscore = Text("Highscores Below",(width * 0.80,height * 0.20),displayscreen,"red",1,24)
+            # highscore.draw()
+            # for i in range(len(list)):
+            #     text = Text(list[i].split(":")[0] + " " + (list[i].split(":")[1]).split("\n")[0],(width * 0.80,yvalues[i]),displayscreen,"blue",1,32)
+            #     text.draw()
         elif running and not pausestate: #Run game each frame.
             game.run()
         elif loginmode:
@@ -312,4 +319,4 @@ if __name__ == "__main__":
             screen.blit(background, (0,0))
             mainmenu.draw() #Draws the menu.
         pygame.display.update() #Updates all display changes
-        clock.tick(60) #Sets the FPS to 60
+        clock.tick(60) #Sets the FPS to 60s

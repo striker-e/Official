@@ -6,6 +6,7 @@ class Text():
         self.screen = screen
         self.colour = colour
         self.size = 16
+        self.rect = rect
         if size:
             self.size = size
         self.font = pygame.font.Font('assets/font.TTF',self.size)

@@ -8,14 +8,22 @@ class OptionsMenu():
         self.height = height
         self.onestate = False
         self.aids_base_image = pygame.image.load("assets/instructions.PNG")
+    def clear_screen(self):
+        self.screen.fill("black")
+    def draw(self,list):
         self.aids_base_image = pygame.transform.scale(self.aids_base_image,(0.7 * self.width,0.70*self.height))
-    def draw(self):
         aids_image_rect = self.aids_base_image.get_rect(midleft= (0,self.height * 0.50))
         if not self.onestate:
             colour = "white"
         elif self.onestate:
             colour = "red"
-        self.screen.fill("black")
+        self.clear_screen() #[score:username\n,score:username\n]
+        yvalues = [self.height * 0.30,self.height * 0.40,self.height*0.50,self.height*0.60,self.height*0.70]
+        highscore = Text("Highscores Below",(self.width * 0.85,self.height * 0.20),self.screen,"red",1,24)
+        highscore.draw()
+        for i in range(len(list)):
+            text = Text(list[i].split(":")[0] + " " + (list[i].split(":")[1]).split("\n")[0],(self.width* 0.80,yvalues[i]),self.screen,"blue",1,32)
+            text.draw()
         guidancetext = Text("Controls Shown Below",(self.width/3,self.height * 0.05),self.screen,"white")
         guidancetext.draw()
         deletehighscores = Text("Delete Highscores",(self.width/2,self.height * 0.95),self.screen,colour)
