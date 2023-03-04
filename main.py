@@ -240,10 +240,6 @@ if __name__ == "__main__":
                     screen = pygame.display.set_mode((new_width, new_height), pygame.RESIZABLE)
                     width, height = screen.get_size()
                     game.width, game.height = width, height
-                    for item in [mainmenu, pausemenu, optionsmenu, loginmenu]:
-                        item.width = width
-                        item.height = height
-                        item.screen = screen
             elif event.type == pygame.KEYDOWN: #Key Checks
                 if event.key == pygame.K_DOWN and not gameoverstate and not running and not optionsstate:
                     mainmenu.change(True)
