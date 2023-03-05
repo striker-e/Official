@@ -7,9 +7,8 @@ class Player(pygame.sprite.Sprite):
         super().__init__()
         self.keys = keys
         if colour == "red":
-            self.base_image = pygame.image.load('./assets/redship.png')
-            self.base_image = pygame.transform.scale(self.base_image,(20,20))
-            pos = pos[0],pos[1] - 5
+            self.base_image = pygame.image.load('./assets/edited_blue_ship.png')
+            self.base_image = pygame.transform.scale(self.base_image,(30,30))
         else:
             self.base_image = pygame.image.load('./assets/blue_ship.png')
             self.base_image = pygame.transform.scale(self.base_image, (30,30))

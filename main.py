@@ -8,7 +8,6 @@ from pausemenu import PauseMenu
 from gameover import GameOver
 from optionsmenu import OptionsMenu
 from text import Text
-from login import LoginMenu
 import random
 from pygame.sprite import collide_mask
 class Game:
@@ -216,7 +215,6 @@ if __name__ == "__main__":
     mainmenu = Menu(width,height,screen) #Constructs objects for the main menu and the pause menu.
     pausemenu = PauseMenu(displayscreen,width,height)
     optionsmenu = OptionsMenu(displayscreen,width,height)
-    loginmenu = LoginMenu(displayscreen,width,height)
     pausestate = False
     running = False
     gameoverstate = False
@@ -224,7 +222,7 @@ if __name__ == "__main__":
     firsttime = True
     coopmode = False
     clock = pygame.time.Clock()
-    loginmode = False
+    fullscreen = False
     while True:
         if not running and not pausestate and not gameoverstate and not optionsstate: #Creates a new game if in main menu.
             game = Game(base_width,base_height,displayscreen)
@@ -245,28 +243,27 @@ if __name__ == "__main__":
                     mainmenu.change(True)
                 elif event.key == pygame.K_UP and not gameoverstate and not running and not optionsstate:
                     mainmenu.change(False)
-                elif event.key == pygame.K_RETURN and not pausestate and not gameoverstate and not optionsstate and not loginmode:
+                elif event.key == pygame.K_RETURN and not pausestate and not gameoverstate and not optionsstate:
                     match mainmenu.index:
                         case 0:
                             running = True
                             #timer = pygame.time.set_timer(alaser,400)
-                        case 3:
-                            optionsstate = True
+                        # case 3:
+                        #     optionsstate = True
                         case 1:
                             coopmode = True
                             running = True
                             game = Game(base_width,base_height,displayscreen,True)
                         case 2:
-                            loginmode = True
+                            optionsstate = True
                             #timer = pygame.time.set_timer(alaser,250)
-                elif event.key == pygame.K_TAB and (pausestate or gameoverstate or optionsstate or loginmode): #Pause Menu key checks
+                elif event.key == pygame.K_TAB and (pausestate or gameoverstate or optionsstate): #Pause Menu key checks
                     running = False
                     pausestate = False
                     gameoverstate = False
                     optionsstate = False
                     firsttime = True
                     coopmode = False
-                    loginmode = False
                 elif event.key == pygame.K_p and pausestate:
                     running = True
                     pausestate = False
@@ -307,10 +304,8 @@ if __name__ == "__main__":
             #     text.draw()
         elif running and not pausestate: #Run game each frame.
             game.run()
-        elif loginmode:
-            loginmenu.draw()
         screen.blit(pygame.transform.scale(displayscreen,(screen.get_width(),screen.get_height())),(0,0)) #Scales fakesceen correctly.
-        if not running and not pausestate and not gameoverstate and not optionsstate and not loginmode:
+        if not running and not pausestate and not gameoverstate and not optionsstate:
             background = pygame.transform.scale(background, (width, height)) #Scales the background correctly.
             screen.blit(background, (0,0))
             mainmenu.draw() #Draws the menu.

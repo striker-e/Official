@@ -1,7 +1,8 @@
 import pygame
 from text import Text
 class Menu:
-    menuoptions = ["Solo Mode", "Coop", "Log In","Options"]
+    menuoptions = ["Solo Mode", "Coop","Options"]
+    # "Log In",
     adjust = 30
     def __init__(self,width,height,screen):
         self.screen = screen
@@ -32,40 +33,59 @@ class Menu:
         self.coopmoderect = self.coopmode.get_rect()
         self.coopmoderect.midleft = (50, 100)
         self.screen.blit(self.coopmode, self.coopmoderect)
-        self.loginmode = self.font.render(self.menuoptions[2],True, self.colourstates[self.three])
-        self.loginmoderect = self.loginmode.get_rect()
-        self.loginmoderect.midleft = (50,150)
-        self.screen.blit(self.loginmode, self.loginmoderect)
-        self.option = self.font.render(self.menuoptions[3],True,self.colourstates[self.four])
+        # self.loginmode = self.font.render(self.menuoptions[2],True, self.colourstates[self.three])
+        # self.loginmoderect = self.loginmode.get_rect()
+        # self.loginmoderect.midleft = (50,150)
+        # self.screen.blit(self.loginmode, self.loginmoderect)
+        self.option = self.font.render(self.menuoptions[2],True,self.colourstates[self.three])
         self.optionrect = self.option.get_rect()
         self.optionrect.midleft = (50, 200)
         self.screen.blit(self.option, self.optionrect)
     def manager(self):
         pass
-    def change(self, value: bool):
+    #For 3 Options: 
+    def change(self,value: bool):
         def assign():
             match self.index:
-                    case 0:
-                        self.one,self.two,self.three,self.four = 1,0,0,0
-                    case 1:
-                        self.one,self.two,self.three,self.four = 0,1,0,0
-                    case 2:
-                        self.one,self.two,self.three,self.four = 0,0,1,0
-                    case 3:
-                        self.one,self.two,self.three,self.four = 0,0,0,1    
+                case 0:
+                    self.one,self.two,self.three = 1,0,0
+                case 1:
+                    self.one,self.two,self.three = 0,1,0
+                case 2:
+                    self.one,self.two,self.three = 0,0,1
         if value:
-            if self.index != 3:
+            if self.index < 2:
                 self.index += 1
-                if self.index > 3:
-                    self.index == 3
-                assign()
-            else:
-                self.one,self.two,self.three,self.four = 0,0,0,1
-        elif not value:
-            if self.index != 0:
+            assign()
+        else:
+            if self.index > 0:
                 self.index -= 1
-                if self.index < 1:
-                    self.index == 0
-                assign()
-            else:
-                self.one,self.two,self.three,self.four = 1,0,0,0
+            assign()
+            
+    # def change(self, value: bool):
+    #     def assign():
+    #         match self.index:
+    #                 case 0:
+    #                     self.one,self.two,self.three,self.four = 1,0,0,0
+    #                 case 1:
+    #                     self.one,self.two,self.three,self.four = 0,1,0,0
+    #                 # case 2:
+    #                 #     self.one,self.two,self.three,self.four = 0,0,1,0
+    #                 case 2:
+    #                     self.one,self.two,self.three,self.four = 0,0,0,1    
+    #     if value:
+    #         if self.index != 3:
+    #             self.index += 1
+    #             if self.index > 3:
+    #                 self.index == 3
+    #             assign()
+    #         else:
+    #             self.one,self.two,self.three,self.four = 0,0,0,1
+    #     elif not value:
+    #         if self.index != 0:
+    #             self.index -= 1
+    #             if self.index < 1:
+    #                 self.index == 0
+    #             assign()
+    #         else:
+    #             self.one,self.two,self.three,self.four = 1,0,0,0
