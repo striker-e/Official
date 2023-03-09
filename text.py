@@ -1,6 +1,6 @@
 import pygame
 class Text():
-    def __init__(self,text,rectpos,screen,colour,rect = "center",size = None):
+    def __init__(self,text,rectpos,screen,colour,rect = "center",size = None,font = 0):
         self.string = text
         self.pos = rectpos
         self.screen = screen
@@ -9,7 +9,10 @@ class Text():
         self.rect = rect
         if size:
             self.size = size
-        self.font = pygame.font.Font('assets/font.TTF',self.size)
+        if font:
+            self.font = pygame.font.Font('assets/seguisym.ttf',self.size)
+        elif not font:
+            self.font = pygame.font.Font('assets/font.TTF',self.size)
         self.text = self.font.render(self.string,True,self.colour)
         if rect:
             self.textrect = self.text.get_rect(center = self.pos)

@@ -223,6 +223,7 @@ if __name__ == "__main__":
     coopmode = False
     clock = pygame.time.Clock()
     fullscreen = False
+    warn = False
     while True:
         if not running and not pausestate and not gameoverstate and not optionsstate: #Creates a new game if in main menu.
             game = Game(base_width,base_height,displayscreen)
@@ -279,9 +280,11 @@ if __name__ == "__main__":
                         game.gameover.username = game.gameover.username[0:-1]
                     elif event.key == pygame.K_RETURN:
                         if len(game.gameover.username):
-                            game.gameover.savefunction(game.gamescreen.score)
-                            gameoverstate = False
-                    elif len(game.gameover.username) <= 2:
+                            if not game.gameover.savefunction(game.gamescreen.score):
+                                game.gameover.warn = True
+                            else:
+                                gameoverstate = False
+                    elif len(game.gameover.username) <= 4:
                         game.gameover.username += event.unicode
                 elif optionsstate:
                     if event.key == pygame.K_DOWN:
