@@ -21,7 +21,7 @@ class GameOver(PauseMenu):
             whogothit = Text("Player 2 or RED Got Hit",(self.width/2,self.height * 0.30),self.screen,"white",1)
             whogothit.draw()
         elif self.val== 2:
-            whogothit = Text("You won",(self.width/2,self.height * 0.30),self.screen,"white",1)
+            whogothit = Text("You Lost Aliens Reached You",(self.width/2,self.height * 0.30),self.screen,"red",1)
             whogothit.draw()
         elif self.val == False:
             whogothit = Text("Player 1 or BLUE Got Hit",(self.width/2,self.height * 0.30),self.screen,"white",1)
@@ -48,7 +48,6 @@ class GameOver(PauseMenu):
                 self.time = int(datetime.now().strftime("%S"))
                 self.calculated = True
         elif self.warn and self.elapsed > 1:
-            print("Resetting")
             self.time = 0
             self.currenttime = 0    
             self.warn = False

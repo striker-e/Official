@@ -10,6 +10,7 @@ from optionsmenu import OptionsMenu
 from text import Text
 import random
 from pygame.sprite import collide_mask
+import time
 class Game:
     #Game Class Constructor,Creates Gamescreen with the initial resolution and positions it correctly, creates only one player object. Creates aliens once.
     def __init__(self,width,height,screen,option = False):
@@ -42,9 +43,23 @@ class Game:
             self.time = 400
             self.timer = pygame.time.set_timer(alaser,self.time)
             self.aliencreation(rows = 7, cols = 10)
-        self.alien_direction = 1
+        self.alien_direction = 5
         self.alien_lasers = pygame.sprite.Group()
         self.all_aliens = self.aliens.sprites()
+        self.switch = False
+        
+        self.ani_time = 0
+        self.currenttime = 0
+        self.elapsedtime = 1.1
+        self.timecalculated = False
+        self.pause = False
+        self.requiredtime = 0.7
+
+        self.alientimes = []
+        self.alienstoremove = []
+        self.timesincedeath = 0
+        self.killed = False
+
     def aliencreation(self, cols, rows): #Creates aliens row by row, with spacing relative to gamescreen's left border.
         x_dist = 30
         y_dist = 30
@@ -53,22 +68,37 @@ class Game:
                 x = col_index * x_dist + self.gamescreen.gamewindow.left + 10
                 y = row_index * y_dist + self.gamescreen.gamewindow.top + 10
                 if row_index == 0: #Changes alien sprites depending on rows.
-                    alien_sprite = Alien('yellow', x, y)
+                    alien_sprite = Alien('green01', x, y)
                 elif 1 <= row_index <= 2: 
-                    alien_sprite = Alien('green', x, y)
+                    alien_sprite = Alien('green02', x, y)
                 elif 3 <= row_index <= 5:
-                    alien_sprite = Alien('red', x, y)
+                    alien_sprite = Alien('green03', x, y)
                 else:
-                    alien_sprite = Alien('yellow', x ,y)
+                    alien_sprite = Alien('green01', x ,y)
                 self.aliens.add(alien_sprite)
-    def aliencheckpos(self,leftconstraint,rightconstraint): #Check if touching gamescreen's border and move them down.
+    
+    def alienMoveAway(self,direction):
         for alien in self.all_aliens:
-            if alien.rect.right >= rightconstraint:
-                self.alien_direction = -1
-                self.alien_move_down(0.5)
+            if direction:
+                alien.pos.x += 10
+            else:
+                alien.pos.x -= 10
+            alien.pureUpdate()
+
+    def aliencheckpos(self, leftconstraint, rightconstraint):
+        for alien in self.all_aliens:
+            if alien.rect.right  >= rightconstraint:
+                self.alien_direction *= -1
+                self.alien_move_down(10)
+                #self.alien_direction -= 0.01
+                self.alienMoveAway(False)
+                break
             elif alien.rect.left <= leftconstraint:
-                self.alien_direction = 1
-                self.alien_move_down(0.5)
+                self.alien_direction *= -1
+                self.alien_move_down(10)
+                #self.alien_direction += 0.01
+                self.alienMoveAway(True)
+                break
     def alien_move_down(self, distance): #Moves aliens down.
         if self.aliens:
             for alien in self.aliens.sprites(): 
@@ -88,17 +118,43 @@ class Game:
                     alien_mask = alien.mask
                     offset = (int(alien.rect.x - laser.rect.x), int(alien.rect.y - laser.rect.y))
                     overlap_area = laser_mask.overlap_area(alien_mask, offset)
-                    if overlap_area:
-                        alien.kill()
+                    #self.aliencheckpos(self.gamescreen.gamewindow.left,self.gamescreen.gamewindow.right)
+                    if overlap_area and not alien.dead:
+                        alien.image = alien.death_image
+                        alien.switch_image = alien.death_image
+                        alien.base_image = alien.death_image
+                        self.alientimes.append([time.time(),self.all_aliens.index(alien)])
+                        self.killed = True
+                        alien.dead = True
+                        #alien.kill()
                         laser.kill()
+                        if not self.option and len(self.all_aliens) < 15:
+                            self.requiredtime -= 0.007
+                        elif not self.option:
+                            self.requiredtime -= 0.01
+                        elif self.option:
+                            if len(self.all_aliens) > 40:
+                                self.requiredtime -= 0.004
+                            else:
+                                self.requiredtime -= 0.002
                         self.gamescreen.score += 20
-                    elif pygame.sprite.spritecollide(alien, self.player, False):
-                        self.player.sprite.kill()
-                        self.gameover()
-                    # elif alien.rect.y >= self.gamescreen.gamewindow.bottom:
-                    #     self.gameover()
-                    # elif alien.pos.y >= self.gamescreen.gamewindow.bottom:
-                    #     self.gameend(False)
+                
+        for alien in self.aliens:
+            if not self.option and alien.pos.y >= 605:
+                alien.kill()
+                self.player.sprite.kill()
+                self.gameover.val = 2
+                self.gameend()
+                return
+            elif self.option and alien.pos.y >= 582:
+                alien.kill()
+                self.player.sprite.kill()
+                if self.option:
+                    self.player2.sprite.kill()
+                self.gameover.val = 2
+                self.gameend()
+                return
+            
         if self.option:
             for laser in self.player2.sprite.lasers:
                 if not self.gamescreen.gamewindow.contains(laser.rect):
@@ -109,31 +165,48 @@ class Game:
                         alien_mask = alien.mask
                         offset = (round(alien.rect.x - laser.rect.x), round(alien.rect.y - laser.rect.y))
                         overlap_area = laser_mask.overlap_area(alien_mask, offset)
-                        if overlap_area:
-                            alien.kill()
+                        if overlap_area and not alien.dead:
+                            alien.image = alien.death_image
+                            alien.switch_image = alien.death_image
+                            alien.base_image = alien.death_image
+                            self.alientimes.append([time.time(),self.all_aliens.index(alien)])
+                            self.killed = True
+                            alien.dead = True
+                            #alien.kill()
                             laser.kill()
+                            # if len(self.all_aliens) < 15:
+                            #     self.requiredtime -= 0.007
+                            if len(self.all_aliens) > 40:
+                                self.requiredtime -= 0.004
+                            else:
+                                self.requiredtime -= 0.002
                             self.gamescreen.score += 20
-                        elif pygame.sprite.spritecollide(alien, self.player, False):
-                            self.player.sprite.kill()
-                            self.gameover()
-                        # elif alien.pos.y >= self.gamescreen.gamewindow.bottom:
-                        # self.gameend(False)
+                        # elif pygame.sprite.spritecollide(alien, self.player, False):
+                        #     self.player.sprite.kill()
+                        #     self.gameover()
         if not self.aliens:
             if self.option:
                 self.time -= 20
                 self.timer = None
                 self.timer=pygame.time.set_timer(alaser,self.time)
                 self.aliencreation(rows = 9,cols = 30)
+                self.alien_direction += 1
+                self.requiredtime = 0.7
+                for laser in self.player.sprite.lasers:
+                    laser.kill()
+                for laser in self.player2.sprite.lasers:
+                    laser.kill()
             elif not self.option:
                 self.time -= 10
                 self.timer = None
                 self.timer = pygame.time.set_timer(alaser,self.time)
                 self.aliencreation(rows = 7,cols = 10)
-            self.alien_direction = 1
+                self.alien_direction += 1
+                self.requiredtime = 0.7
+                for laser in self.player.sprite.lasers:
+                    laser.kill()
             self.alien_lasers = pygame.sprite.Group()
             self.all_aliens = self.aliens.sprites()
-            # self.gameover.val = 2
-            # self.gameend()
         for alienlaser in self.alien_lasers:
             if not self.gamescreen.gamewindow.contains(alienlaser.rect):
                 alienlaser.kill()
@@ -153,21 +226,16 @@ class Game:
             # alienlaser_mask = pygame.mask.from_surface(alienlaser.image)
             # self.gamescreen.screen.blit(alienlaser_mask.to_surface(), alienlaser.rect)
             # self.gamescreen.screen.blit(self.player.sprite.mask.to_surface(), self.player.sprite.rect)
-        # for alienlaser in self.alien_lasers:
-        #     if not self.gamescreen.gamewindow.contains(alienlaser.rect):
-        #         alienlaser.kill()
-        #     if pygame.sprite.spritecollide(alienlaser,self.player,False):
-        #         alienlaser.kill()
-        #         self.player.sprite.kill()
-        #         self.gameover.val = False
-        #         self.gameend()
-        #     elif self.option and pygame.sprite.spritecollide(alienlaser,self.player2,False):
-        #         alienlaser.kill()
-        #         self.player2.sprite.kill()
-        #         self.gameover.val = True
-        #         self.gameend()
-                
+    def removeAliens(self):
+        for item in self.alientimes:
+            deathtime = item[0]
+            index = item[1]
+            if time.time() - deathtime > 0.5:
+                self.all_aliens[index].kill()
+                self.alientimes.remove(item)
+
     def gameend(self):
+
         self.gameover.draw(self.gamescreen.score)
         global gameoverstate 
         gameoverstate = True
@@ -176,14 +244,35 @@ class Game:
         global coopmode
         coopmode = False
         global value
+
+    def alienAnimate(self):
+        
+            for alien in self.all_aliens:
+                if not self.switch:
+                    alien.image = alien.switch_image 
+                else:
+                    alien.image = alien.base_image
+            self.switch = not self.switch
+
     def run(self): #Run Object, player,alien each update using each of the sprite update and draw functions.
         if running:
+            if self.timecalculated:
+                self.elapsedtime = time.time() - self.ani_time
             self.player.update(self.gamescreen.gamewindow.left,self.gamescreen.gamewindow.right)
             if self.option:
                 self.player2.update(self.gamescreen.gamewindow.left,self.gamescreen.gamewindow.right)
-            self.aliens.update(self.alien_direction)
             self.aliencheckpos(self.gamescreen.gamewindow.left,self.gamescreen.gamewindow.right)
             #self.alien_shoot()
+            if self.elapsedtime > self.requiredtime:
+                self.alienAnimate()
+                self.aliens.update(self.alien_direction)
+                self.timecalculated = False
+                self.elapsedtime = 0
+
+            if not self.timecalculated:
+                self.ani_time = time.time()
+                self.timecalculated = True
+
             self.alien_lasers.update()
             displayscreen.fill("black")
             self.player.draw(displayscreen)
@@ -195,7 +284,10 @@ class Game:
             displayscreen.set_at((self.player.sprite.checker),"red") #For Testing Purposes
             self.aliens.draw(displayscreen)
             self.alien_lasers.draw(displayscreen)
+            print(self.player.sprite.rect.midtop)
             self.collisiondetection()
+            self.removeAliens()
+            
         else:
             return False
 if __name__ == "__main__":
@@ -248,16 +340,14 @@ if __name__ == "__main__":
                     match mainmenu.index:
                         case 0:
                             running = True
-                            #timer = pygame.time.set_timer(alaser,400)
-                        # case 3:
-                        #     optionsstate = True
+
                         case 1:
                             coopmode = True
                             running = True
                             game = Game(base_width,base_height,displayscreen,True)
                         case 2:
                             optionsstate = True
-                            #timer = pygame.time.set_timer(alaser,250)
+
                 elif event.key == pygame.K_TAB and (pausestate or gameoverstate or optionsstate): #Pause Menu key checks
                     running = False
                     pausestate = False
@@ -299,12 +389,6 @@ if __name__ == "__main__":
         elif optionsstate:
             list = game.gameover.topfive() #[score:username\n,score:username\n]
             optionsmenu.draw(list)
-            # yvalues = [height * 0.30,height * 0.40,height*0.50,height*0.60,height*0.70]
-            # highscore = Text("Highscores Below",(width * 0.80,height * 0.20),displayscreen,"red",1,24)
-            # highscore.draw()
-            # for i in range(len(list)):
-            #     text = Text(list[i].split(":")[0] + " " + (list[i].split(":")[1]).split("\n")[0],(width * 0.80,yvalues[i]),displayscreen,"blue",1,32)
-            #     text.draw()
         elif running and not pausestate: #Run game each frame.
             game.run()
         screen.blit(pygame.transform.scale(displayscreen,(screen.get_width(),screen.get_height())),(0,0)) #Scales fakesceen correctly.
