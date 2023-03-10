@@ -480,7 +480,7 @@ if __name__ == "__main__":
                     mainmenu.change(True)
                 elif event.key == pygame.K_UP and not gameoverstate and not running and not optionsstate:
                     mainmenu.change(False)
-                elif event.key == pygame.K_RETURN and not pausestate and not gameoverstate and not optionsstate:
+                elif event.key == pygame.K_RETURN and not pausestate and not gameoverstate and not optionsstate and not running:
                     match mainmenu.index:
                         case 0:
                             running = True
