@@ -1,2 +1,6 @@
 0:123
 0:DOG
+960:DOGGO
+4700:God_S
+1100:PPOO
+2100:doggo

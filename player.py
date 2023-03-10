@@ -2,6 +2,7 @@ import pygame
 from gamescreen import GameScreen
 from laser import Laser
 import math
+import time
 class Player(pygame.sprite.Sprite):
     def __init__(self,pos,colour,keys = None):
         super().__init__()
@@ -28,9 +29,18 @@ class Player(pygame.sprite.Sprite):
         self.position = pygame.math.Vector2(pos)
         self.rect = self.base_image.get_rect(midbottom = self.position)
         self.create_mask()
+        self.removepowerup = False
+        self.powertime = 0
+        self.calc = False
+        self.ok = False
     def create_mask(self):
         self.mask = pygame.mask.from_surface(self.image)
-    def get_input(self):
+    def get_input(self,powerup):
+        if (time.time() - self.powertime) > 3 and self.calc:
+            self.removepowerup = True
+            self.calc = False
+            self.powertime = 0
+            self.ok = False
         keys = pygame.key.get_pressed()
         if keys[self.keys[0]]:
             self.position.x += self.speed
@@ -44,6 +54,10 @@ class Player(pygame.sprite.Sprite):
             self.shoot()
             self.ready = False
             self.lasertime = pygame.time.get_ticks()
+        elif keys[self.keys[5]] and powerup:
+            self.powertime = time.time()
+            self.calc = True
+            self.ok = True
     def charge(self):
         if not self.ready:
             current_time = pygame.time.get_ticks()
@@ -83,9 +97,9 @@ class Player(pygame.sprite.Sprite):
         elif self.rect.left < leftconstraint:
             self.rect.left = leftconstraint
             self.position = pygame.Vector2(self.rect.midbottom)
-    def update(self,leftconstraint,rightconstraint):
+    def update(self,leftconstraint,rightconstraint,powerup):
         self.alignment()
-        self.get_input()
+        self.get_input(powerup)
         self.rect.midbottom = (self.position.x, self.position.y)
         self.restrictmovement(leftconstraint,rightconstraint)
         self.charge()
