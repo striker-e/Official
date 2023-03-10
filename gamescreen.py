@@ -1,4 +1,5 @@
 import pygame
+from text import Text
 class GameScreen:
     def __init__(self,screen,width,height,option=0):
         self.screen = screen
@@ -22,6 +23,8 @@ class GameScreen:
         self.rect = self.gamewindow
         self.mask = pygame.mask.Mask(self.gamewindow.size, True)
         self.xvalues = [self.width * 0.75,self.width * 0.80, self.width * 0.85]
+        self.powerupobtained = False
+        self.option = option
     def draw(self):
         self.gamewindow = pygame.Rect(self.left,self.top,self.gamewindowwidth,self.gamewindowheight)
         self.gamewindow = pygame.draw.rect(self.screen,"white",self.gamewindow,2)
@@ -31,3 +34,10 @@ class GameScreen:
         self.screen.blit(scoredisplay,scorerect)  
         for i in range(self.lives):
             self.screen.blit(self.life,(self.xvalues[i],self.height * 0.03))
+        if self.powerupobtained:
+            if not self.option:
+                position = (self.width * 0.85,self.height * 0.50)
+            else:
+                position = (self.width * 0.50,self.height * 0.95)
+            powerupText = Text("Power Up Obtained",(position),self.screen,"blue")
+            powerupText.draw()
