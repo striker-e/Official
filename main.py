@@ -59,6 +59,11 @@ class Game:
         self.alienstoremove = []
         self.timesincedeath = 0
         self.killed = False
+        self.dead = False
+        self.dead2 = False
+        self.playerdeathcalculated = False
+        self.playercount = 0
+        self.playertime = 0.5
 
     def aliencreation(self, cols, rows): #Creates aliens row by row, with spacing relative to gamescreen's left border.
         x_dist = 30
@@ -212,16 +217,23 @@ class Game:
                 alienlaser.kill()
             if pygame.sprite.collide_mask(alienlaser,self.player.sprite):
                 alienlaser.kill()
-                self.player.sprite.kill()
-                self.gameover.val = False
-                self.gameend()
-                return 
+                self.gamescreen.lives -= 1
+                self.dead = True
+                if self.gamescreen.lives == 0:
+                    self.player.sprite.kill()
+                    self.gameover.val = False
+                    self.gameend()
+                    return 
             elif self.option and pygame.sprite.collide_mask(alienlaser,self.player2.sprite):
                 alienlaser.kill()
-                self.player2.sprite.kill()
-                self.gameover.val = True
-                self.gameend()
-                return
+                self.gamescreen.lives -= 1
+                self.dead2 = True
+                if self.gamescreen.lives == 0:
+                    self.player2.sprite.kill()
+                    self.gameover.val =True
+                    self.gameend()
+                    return 
+
             #Draw sprite masks for debugging
             # alienlaser_mask = pygame.mask.from_surface(alienlaser.image)
             # self.gamescreen.screen.blit(alienlaser_mask.to_surface(), alienlaser.rect)
@@ -247,44 +259,96 @@ class Game:
 
     def alienAnimate(self):
         
-            for alien in self.all_aliens:
-                if not self.switch:
-                    alien.image = alien.switch_image 
-                else:
-                    alien.image = alien.base_image
-            self.switch = not self.switch
+        for alien in self.all_aliens:
+            if not self.switch:
+                alien.image = alien.switch_image 
+            else:
+                alien.image = alien.base_image
+        self.switch = not self.switch
+    
+    def playerDeathAnimation(self):
+        if not self.playerdeathcalculated:
+            self.playerdeathtime = time.time()
+            self.playerdeathcalculated = True
+        if (time.time() - self.playerdeathtime) > self.playertime  and self.playercount < 3:
+            if self.dead:
+                self.player.sprite.image = self.player.sprite.death_images[self.playercount]
+            elif self.dead2:
+                self.player2.sprite.image = self.player2.sprite.death_images[self.playercount]
+            self.playercount += 1
+            self.playertime += 0.5
+        if self.playercount == 3:
+            
+            if self.dead:
+                self.player.sprite.kill()
+
+                self.dead = False
+
+                self.playersprite = Player(self.pos,"blue",self.normalkeys)
+                self.player = pygame.sprite.GroupSingle(self.playersprite)
+                self.player2.sprite.position.x,self.player2.sprite.position.y = self.pos[0],self.pos[1]
+                self.player2.sprite.rect.midbottom = self.player2.sprite.position
+            
+            elif self.dead2:
+
+                self.player2.sprite.kill()
+                self.dead2 = False
+
+                keys = [pygame.K_d,pygame.K_a,pygame.K_w,pygame.K_s,pygame.K_SPACE]
+                self.playersprite2 = Player((self.pos[0] + 100,self.pos[1]),"red",keys)
+                self.player2 = pygame.sprite.GroupSingle(self.playersprite2)
+                self.player.sprite.position.x,self.player.sprite.position.y = self.pos[0] ,self.pos[1]
+                self.player.sprite.rect.midbottom = self.player.sprite.position
+
+            self.playerdeathcalculated = False
+            self.playercount = 0
+            self.playerdeathtime = 0
+            self.playertime = 0.5
 
     def run(self): #Run Object, player,alien each update using each of the sprite update and draw functions.
         if running:
             if self.timecalculated:
                 self.elapsedtime = time.time() - self.ani_time
-            self.player.update(self.gamescreen.gamewindow.left,self.gamescreen.gamewindow.right)
-            if self.option:
-                self.player2.update(self.gamescreen.gamewindow.left,self.gamescreen.gamewindow.right)
+            if not self.dead and not self.dead2:
+                self.player.update(self.gamescreen.gamewindow.left,self.gamescreen.gamewindow.right)
+                if self.option:
+                    self.player2.update(self.gamescreen.gamewindow.left,self.gamescreen.gamewindow.right)
             self.aliencheckpos(self.gamescreen.gamewindow.left,self.gamescreen.gamewindow.right)
-            #self.alien_shoot()
-            if self.elapsedtime > self.requiredtime:
+            if self.elapsedtime > self.requiredtime and not (self.dead or self.dead2):
                 self.alienAnimate()
                 self.aliens.update(self.alien_direction)
                 self.timecalculated = False
                 self.elapsedtime = 0
 
+            if self.dead or self.dead2:
+                self.playerDeathAnimation()
+                for laser in self.alien_lasers.sprites():
+                    laser.kill()
+                for laser in self.player.sprite.lasers.sprites():
+                    laser.kill()
+                if self.option:
+                    for laser in self.player2.sprite.lasers.sprites():
+                        laser.kill()
+
             if not self.timecalculated:
                 self.ani_time = time.time()
                 self.timecalculated = True
 
-            self.alien_lasers.update()
             displayscreen.fill("black")
+
+            if not self.dead and not self.dead2:
+                self.alien_lasers.update()
+                self.alien_lasers.draw(displayscreen)
+
             self.player.draw(displayscreen)
             self.player.sprite.lasers.draw(displayscreen)
             if self.option:
                 self.player2.draw(displayscreen)
                 self.player2.sprite.lasers.draw(displayscreen)
             self.gamescreen.draw()
-            displayscreen.set_at((self.player.sprite.checker),"red") #For Testing Purposes
+            #displayscreen.set_at((self.player.sprite.checker),"red") #For Testing Purposes
             self.aliens.draw(displayscreen)
             self.alien_lasers.draw(displayscreen)
-            print(self.player.sprite.rect.midtop)
             self.collisiondetection()
             self.removeAliens()
             

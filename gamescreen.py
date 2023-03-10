@@ -6,11 +6,13 @@ class GameScreen:
         self.height = height
         self.score = 0  
         self.font = pygame.font.Font('assets/font.TTF', 32)
-        #self.life = pygame.image.load('')
+        self.life = pygame.image.load('assets/life.png')
+        self.life = pygame.transform.scale(self.life,(40,40))
         self.left = self.width * 0.33
         self.top = self.height * 0.30
         self.gamewindowwidth = self.width * 0.35
         self.gamewindowheight = self.height * 0.60
+        self.lives = 3
         if option:
             self.top = self.height * 0.10
             self.gamewindowwidth = self.width * 0.85
@@ -19,7 +21,7 @@ class GameScreen:
         self.gamewindow = pygame.Rect(self.left,self.top,self.gamewindowwidth,self.gamewindowheight)
         self.rect = self.gamewindow
         self.mask = pygame.mask.Mask(self.gamewindow.size, True)
-        self.lives = 3
+        self.xvalues = [self.width * 0.75,self.width * 0.80, self.width * 0.85]
     def draw(self):
         self.gamewindow = pygame.Rect(self.left,self.top,self.gamewindowwidth,self.gamewindowheight)
         self.gamewindow = pygame.draw.rect(self.screen,"white",self.gamewindow,2)
@@ -27,3 +29,5 @@ class GameScreen:
         scorerect = scoredisplay.get_rect()
         scorerect.midleft = (20,50)
         self.screen.blit(scoredisplay,scorerect)  
+        for i in range(self.lives):
+            self.screen.blit(self.life,(self.xvalues[i],self.height * 0.03))

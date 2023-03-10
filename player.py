@@ -13,6 +13,9 @@ class Player(pygame.sprite.Sprite):
             self.base_image = pygame.image.load('./assets/blue_ship.png')
             self.base_image = pygame.transform.scale(self.base_image, (30,30))
         self.image = self.base_image
+        self.death_images = [pygame.image.load('./assets/playerdeath/death_image01.png'),pygame.image.load('./assets/playerdeath/death_image02.png'),pygame.image.load('./assets/playerdeath/death_image03.png')]
+        for i in range(len(self.death_images)):
+            self.death_images[i] = pygame.transform.scale(self.death_images[i],(30,30))
         self.width = 1280
         self.height = 720
         self.speed = 5
@@ -81,8 +84,8 @@ class Player(pygame.sprite.Sprite):
             self.rect.left = leftconstraint
             self.position = pygame.Vector2(self.rect.midbottom)
     def update(self,leftconstraint,rightconstraint):
-        self.get_input()
         self.alignment()
+        self.get_input()
         self.rect.midbottom = (self.position.x, self.position.y)
         self.restrictmovement(leftconstraint,rightconstraint)
         self.charge()
