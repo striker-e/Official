@@ -93,12 +93,6 @@ class Game:
                     alien_sprite = Alien('green03',x,y)
                 else:
                     alien_sprite = Alien('blue02',x,y)
-                # elif 1 <= row_index <= 2: 
-                #     alien_sprite = Alien('blue02', x, y)
-                # elif 3 <= row_index <= 5:
-                #     alien_sprite = Alien('blue03', x, y)
-                # else:
-                #     alien_sprite = Alien('green01', x ,y)
                 self.aliens.add(alien_sprite)
     
     def spawnExtra(self):
@@ -207,13 +201,13 @@ class Game:
             self.extraCollisionPlayer()
 
         for alien in self.aliens:
-            if not self.option and alien.pos.y >= 605:
+            if not self.option and alien.pos.y >= 605 and not alien.dead:
                 alien.kill()
                 self.player.sprite.kill()
                 self.gameover.val = 2
                 self.gameend()
                 return
-            elif self.option and alien.pos.y >= 582:
+            elif self.option and alien.pos.y >= 582 and not alien.dead:
                 alien.kill()
                 self.player.sprite.kill()
                 if self.option:
@@ -385,11 +379,14 @@ class Game:
                 if self.option:
                     self.player2.update(self.gamescreen.gamewindow.left,self.gamescreen.gamewindow.right,self.gamescreen.powerupobtained)
         
-            if self.option and ((self.player2.sprite.ok and not self.player.sprite.ok) or (self.player.sprite.ok and not self.player2.sprite.ok)):
+            
+            if self.player.sprite.ok or (self.option and self.player2.sprite.ok):
                 self.player.sprite.ok = True
-                self.player2.sprite.ok = True
-                self.poweruptimer = time.time()
-                self.powercalculated = True
+                if self.option:
+                    self.player2.sprite.ok = True
+                if not self.powercalculated:
+                    self.poweruptimer = time.time()
+                    self.powercalculated = True
 
             if (time.time() - self.poweruptimer) > 3 and self.powercalculated:
                 self.gamescreen.powerupobtained = False
