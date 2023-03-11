@@ -537,10 +537,24 @@ if __name__ == "__main__":
                         game.gameover.username += event.unicode
                 elif optionsstate:
                     if event.key == pygame.K_DOWN:
-                        optionsmenu.onestate = not optionsmenu.onestate
+                        if optionsmenu.twostate:
+                            optionsmenu.twostate = False
+                            optionsmenu.onestate = True
+                    elif event.key == pygame.K_UP:
+                        if optionsmenu.onestate:
+                            optionsmenu.twostate = True
+                            optionsmenu.onestate = False
                     elif event.key == pygame.K_RETURN and optionsmenu.onestate:
                         game.gameover.deletehighscores()
                         optionsmenu.onestate = not optionsmenu.onestate
+                        optionsmenu.twostate = not optionsmenu.twostate
+                    elif event.key == pygame.K_RETURN and optionsmenu.twostate:
+                        if optionsmenu.aids:
+                            optionsmenu.image = optionsmenu.solo_mode_image
+                            optionsmenu.aids = False
+                        else:
+                            optionsmenu.image = optionsmenu.aids_base_image
+                            optionsmenu.aids = True
             elif event.type == alaser and running:
                 game.alien_shoot()  
         if gameoverstate:
