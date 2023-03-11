@@ -29,18 +29,11 @@ class Player(pygame.sprite.Sprite):
         self.position = pygame.math.Vector2(pos)
         self.rect = self.base_image.get_rect(midbottom = self.position)
         self.create_mask()
-        self.removepowerup = False
-        self.powertime = 0
-        self.calc = False
         self.ok = False
+        self.specialLaser = []
     def create_mask(self):
         self.mask = pygame.mask.from_surface(self.image)
     def get_input(self,powerup):
-        if (time.time() - self.powertime) > 3 and self.calc:
-            self.removepowerup = True
-            self.calc = False
-            self.powertime = 0
-            self.ok = False
         keys = pygame.key.get_pressed()
         if keys[self.keys[0]]:
             self.position.x += self.speed
@@ -51,12 +44,10 @@ class Player(pygame.sprite.Sprite):
         elif keys[self.keys[3]]:
             self.turnleft()
         elif keys[self.keys[4]] and self.ready:
-            self.shoot()
+            self.shoot(self.ok)
             self.ready = False
             self.lasertime = pygame.time.get_ticks()
         if keys[self.keys[5]] and powerup:
-            self.powertime = time.time()
-            self.calc = True
             self.ok = True
     def charge(self):
         if not self.ready:
@@ -87,8 +78,11 @@ class Player(pygame.sprite.Sprite):
         center.x,center.y = self.rect.center 
         self.spawnpoint = (center.x + (math.cos(((self.dir*-1) -90)/180 * math.pi) * radius),center.y + (math.sin(((self.dir*-1) -90)/180 * math.pi) * radius))
         self.checker = int(self.spawnpoint[0]),int(self.spawnpoint[1])
-    def shoot(self):
-        self.lasers.add(Laser(self.laserangle,3,self.spawnpoint))
+    def shoot(self,powerup = False):
+        laser = Laser(self.laserangle,3,self.spawnpoint)
+        self.lasers.add(laser)
+        if powerup:
+            self.specialLaser.append(laser)
         self.lasers.update()
     def restrictmovement(self,leftconstraint,rightconstraint):
         if self.rect.right > rightconstraint:

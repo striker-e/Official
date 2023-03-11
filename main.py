@@ -69,7 +69,9 @@ class Game:
         self.extratimer = 0
         self.extracalculated = False
         self.lastdirection = "left"
-    
+        self.poweruptimer = 0
+        self.powercalculated = False
+
     def aliencreation(self, cols, rows): #Creates aliens row by row, with spacing relative to gamescreen's left border.
         x_dist = 30
         y_dist = 30
@@ -118,9 +120,9 @@ class Game:
     def alienMoveAway(self,direction):
         for alien in self.all_aliens:
             if direction:
-                alien.pos.x += 13
+                alien.pos.x += 15
             else:
-                alien.pos.x -= 13
+                alien.pos.x -= 15
             alien.pureUpdate()
 
     def aliencheckpos(self, leftconstraint, rightconstraint):
@@ -158,7 +160,6 @@ class Game:
             self.gamescreen.score += 200
     def extraCollisionPlayer(self):
         if pygame.sprite.collide_mask(self.extra.sprite,self.player.sprite) or (self.option and pygame.sprite.collide_mask(self.extra.sprite,self.player2.sprite)):
-            print("Power up obtained")
             self.extra.sprite.kill()
             self.gamescreen.powerupobtained = True
 
@@ -166,6 +167,8 @@ class Game:
         for laser in self.player.sprite.lasers:
             if not self.gamescreen.gamewindow.contains(laser.rect):
                 laser.kill()
+                if laser in self.player.sprite.specialLaser:
+                    self.player.sprite.specialLaser.remove(laser)
             if self.aliens:
                 for alien in self.aliens:
                     laser_mask = laser.mask
@@ -181,11 +184,11 @@ class Game:
                         self.killed = True
                         alien.dead = True
                         #alien.kill()
-                        if self.option:
-                            if not self.player.sprite.ok and not self.player2.sprite.ok:
+                        # if self.option:
+                        #     if not self.player.sprite.ok and not self.player2.sprite.ok:
+                        #         laser.kill()
+                        if laser not in self.player.sprite.specialLaser:
                                 laser.kill()
-                        elif not self.player.sprite.ok:
-                            laser.kill()
                         if not self.option and len(self.all_aliens) < 15:
                             self.requiredtime -= 0.007
                         elif not self.option:
@@ -223,6 +226,8 @@ class Game:
             for laser in self.player2.sprite.lasers:
                 if not self.gamescreen.gamewindow.contains(laser.rect):
                     laser.kill()
+                    if self.option and laser in self.player2.sprite.specialLaser:
+                        self.player2.sprite.specialLaser.remove(laser)
                 if self.aliens:
                     for alien in self.aliens:
                         laser_mask = laser.mask
@@ -237,7 +242,7 @@ class Game:
                             self.killed = True
                             alien.dead = True
                             #alien.kill()
-                            if not self.player2.sprite.ok and not self.player.sprite.ok:
+                            if laser not in self.player2.sprite.specialLaser:
                                 laser.kill()
                             # if len(self.all_aliens) < 15:
                             #     self.requiredtime -= 0.007
@@ -376,15 +381,25 @@ class Game:
             if self.timecalculated:
                 self.elapsedtime = time.time() - self.ani_time
             if not self.dead and not self.dead2:
-                if self.player.sprite.removepowerup:
-                    self.gamescreen.powerupobtained = False
-                    self.player.sprite.removepowerup = False
                 self.player.update(self.gamescreen.gamewindow.left,self.gamescreen.gamewindow.right,self.gamescreen.powerupobtained)
                 if self.option:
                     self.player2.update(self.gamescreen.gamewindow.left,self.gamescreen.gamewindow.right,self.gamescreen.powerupobtained)
-                    if self.player2.sprite.removepowerup:
-                        self.gamescreen.powerupobtained = False
-                        self.player2.sprite.removepowerup = False
+        
+            if self.option and ((self.player2.sprite.ok and not self.player.sprite.ok) or (self.player.sprite.ok and not self.player2.sprite.ok)):
+                self.player.sprite.ok = True
+                self.player2.sprite.ok = True
+                self.poweruptimer = time.time()
+                self.powercalculated = True
+
+            if (time.time() - self.poweruptimer) > 3 and self.powercalculated:
+                self.gamescreen.powerupobtained = False
+                self.player.sprite.ok = False
+                if self.option:
+                    self.player2.sprite.ok = False
+                self.powercalculated = False
+                self.poweruptimer = 0
+
+
             self.aliencheckpos(self.gamescreen.gamewindow.left,self.gamescreen.gamewindow.right)
             if self.elapsedtime > self.requiredtime and not (self.dead or self.dead2):
                 self.alienAnimate()
@@ -409,7 +424,7 @@ class Game:
 
             displayscreen.fill("black")
 
-            if self.extra:
+            if self.extra and (not self.dead and not self.dead2):
                 self.extra.draw(displayscreen)
                 val = self.extra.update()
                 if not val:
