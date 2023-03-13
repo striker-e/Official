@@ -1,6 +1,6 @@
 import pygame
 from text import Text
-class PauseMenu():
+class PauseMenu(): #pausemenu stuff
     def __init__(self,screen,width,height): #Constructor, takes in the screen to draw, width and height for positioning info. Loads font.
         self.screen = screen
         self.font = pygame.font.Font('assets/font.TTF',16)

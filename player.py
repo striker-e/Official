@@ -4,7 +4,7 @@ from laser import Laser
 import math
 import time
 class Player(pygame.sprite.Sprite):
-    def __init__(self,pos,colour,keys = None):
+    def __init__(self,pos,colour,keys = None): #Initialisations, key sets and other key variables set.
         super().__init__()
         self.keys = keys
         if colour == "red":
@@ -33,7 +33,7 @@ class Player(pygame.sprite.Sprite):
         self.specialLaser = []
     def create_mask(self):
         self.mask = pygame.mask.from_surface(self.image)
-    def get_input(self,powerup):
+    def get_input(self,powerup): #Key inputs
         keys = pygame.key.get_pressed()
         if keys[self.keys[0]]:
             self.position.x += self.speed
@@ -49,12 +49,12 @@ class Player(pygame.sprite.Sprite):
             self.lasertime = pygame.time.get_ticks()
         if keys[self.keys[5]] and powerup:
             self.ok = True
-    def charge(self):
+    def charge(self): #Timers for the lasers
         if not self.ready:
             current_time = pygame.time.get_ticks()
             if current_time - self.lasertime >= self.cooldown:
                 self.ready = True
-    def turnleft(self):
+    def turnleft(self): #Rotation functions below.
         oldcenter = self.rect.center
         if self.dir <= 90:
             self.dir += 1
@@ -78,20 +78,20 @@ class Player(pygame.sprite.Sprite):
         center.x,center.y = self.rect.center 
         self.spawnpoint = (center.x + (math.cos(((self.dir*-1) -90)/180 * math.pi) * radius),center.y + (math.sin(((self.dir*-1) -90)/180 * math.pi) * radius))
         self.checker = int(self.spawnpoint[0]),int(self.spawnpoint[1])
-    def shoot(self,powerup = False):
+    def shoot(self,powerup = False): #Shoot function using spawnpoint and any special lasers are added to array
         laser = Laser(self.laserangle,3,self.spawnpoint)
         self.lasers.add(laser)
         if powerup:
             self.specialLaser.append(laser)
         self.lasers.update()
-    def restrictmovement(self,leftconstraint,rightconstraint):
+    def restrictmovement(self,leftconstraint,rightconstraint): #Restrict player movement.
         if self.rect.right > rightconstraint:
             self.rect.right = rightconstraint
             self.position = pygame.Vector2(self.rect.midbottom)
         elif self.rect.left < leftconstraint:
             self.rect.left = leftconstraint
             self.position = pygame.Vector2(self.rect.midbottom)
-    def update(self,leftconstraint,rightconstraint,powerup):
+    def update(self,leftconstraint,rightconstraint,powerup): #player or sprite update function, called every gameloop
         self.alignment()
         self.get_input(powerup)
         self.rect.midbottom = (self.position.x, self.position.y)

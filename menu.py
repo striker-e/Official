@@ -15,16 +15,7 @@ class Menu:
         self.three = 0
         self.four = 0
         self.font = pygame.font.Font('assets/font.TTF', 32)
-    def draw(self):
-        # xval = 100
-        # solomode = Text(self.menuoptions[0],(xval,50),self.screen,self.colourstates[self.one])
-        # solomode.draw()
-        # coopmode = Text(self.menuoptions[1],(xval,100),self.screen,self.colourstates[self.two])
-        # coopmode.draw()
-        # onlinemode = Text(self.menuoptions[2],(xval,150),self.screen,self.colourstates[self.three])
-        # onlinemode.draw()
-        # options = Text(self.menuoptions[3],(xval,200),self.screen,self.colourstates[self.four])
-        # options.draw()
+    def draw(self): #Drawing menu buttons
         self.solomode = self.font.render(self.menuoptions[0],True,self.colourstates[self.one])
         self.solomoderect = self.solomode.get_rect()
         self.solomoderect.midleft = (50, 50)
@@ -33,10 +24,6 @@ class Menu:
         self.coopmoderect = self.coopmode.get_rect()
         self.coopmoderect.midleft = (50, 100)
         self.screen.blit(self.coopmode, self.coopmoderect)
-        # self.loginmode = self.font.render(self.menuoptions[2],True, self.colourstates[self.three])
-        # self.loginmoderect = self.loginmode.get_rect()
-        # self.loginmoderect.midleft = (50,150)
-        # self.screen.blit(self.loginmode, self.loginmoderect)
         self.option = self.font.render(self.menuoptions[2],True,self.colourstates[self.three])
         self.optionrect = self.option.get_rect()
         self.optionrect.midleft = (50, 200)
@@ -44,7 +31,7 @@ class Menu:
     def manager(self):
         pass
     #For 3 Options: 
-    def change(self,value: bool):
+    def change(self,value: bool): #Menu index colour changes
         def assign():
             match self.index:
                 case 0:
@@ -62,30 +49,3 @@ class Menu:
                 self.index -= 1
             assign()
             
-    # def change(self, value: bool):
-    #     def assign():
-    #         match self.index:
-    #                 case 0:
-    #                     self.one,self.two,self.three,self.four = 1,0,0,0
-    #                 case 1:
-    #                     self.one,self.two,self.three,self.four = 0,1,0,0
-    #                 # case 2:
-    #                 #     self.one,self.two,self.three,self.four = 0,0,1,0
-    #                 case 2:
-    #                     self.one,self.two,self.three,self.four = 0,0,0,1    
-    #     if value:
-    #         if self.index != 3:
-    #             self.index += 1
-    #             if self.index > 3:
-    #                 self.index == 3
-    #             assign()
-    #         else:
-    #             self.one,self.two,self.three,self.four = 0,0,0,1
-    #     elif not value:
-    #         if self.index != 0:
-    #             self.index -= 1
-    #             if self.index < 1:
-    #                 self.index == 0
-    #             assign()
-    #         else:
-    #             self.one,self.two,self.three,self.four = 1,0,0,0

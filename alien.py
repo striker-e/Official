@@ -1,6 +1,6 @@
 import pygame
 class Alien(pygame.sprite.Sprite):
-    def __init__(self,colour,x,y):
+    def __init__(self,colour,x,y): #Alien class, loads different animation images, pos
         super().__init__()
         # file_path = './assets/' + colour + '.png'
         path = './assets/aliens/' + colour + '_a.png'
@@ -17,13 +17,13 @@ class Alien(pygame.sprite.Sprite):
         self.rect = self.image.get_rect(topleft = self.pos)
         self.mask = pygame.mask.from_surface(self.image)
         self.dead = False
-    def pureUpdate(self):
+    def pureUpdate(self): #Used when normal update is not appropriate
         self.rect.midtop = self.pos.x,self.pos.y
     def update(self, direction):
         self.pos[0] += direction 
         self.rect.midtop = self.pos.x,self.pos.y
 
-class ExtraAlien(pygame.sprite.Sprite):
+class ExtraAlien(pygame.sprite.Sprite):# Extra alien class, also a sprite class. Is a group single
     def __init__(self,direction,leftconstraint,rightconstraint,coopmode = False):
         super().__init__()
         self.base_image = pygame.image.load('./assets/aliens/blueextra_a.png')
@@ -33,7 +33,7 @@ class ExtraAlien(pygame.sprite.Sprite):
         self.image = self.base_image
         self.dead = False
 
-        if direction == "right":
+        if direction == "right": #Variables which are dependent on spawn side
             x,y = rightconstraint - self.image.get_width(), 221
             self.direction = -1
         else:
@@ -49,7 +49,7 @@ class ExtraAlien(pygame.sprite.Sprite):
         self.rect = self.image.get_rect(topleft = self.pos)
         self.coopmode = coopmode
     
-    def update(self):
+    def update(self): #Update function
         if not self.dead:
             self.pos.x += self.direction
             self.rect.topleft = (self.pos.x,self.pos.y)
@@ -57,7 +57,7 @@ class ExtraAlien(pygame.sprite.Sprite):
                 self.dead = True
                 self.kill()
                 return False
-        if self.dead:
+        if self.dead: #In case dead
             self.mask = pygame.mask.from_surface(self.image)
             self.pos.y += 1
             self.rect.topleft = (self.pos.x,self.pos.y)

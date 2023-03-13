@@ -3,9 +3,10 @@ from pausemenu import PauseMenu
 from text import Text
 import os
 from datetime import datetime
+import time
 class GameOver(PauseMenu):
     def __init__(self,screen,width,height):
-        super().__init__(screen,width,height)
+        super().__init__(screen,width,height) #Basic variable definitions, sets default username to "123"
         self.username = '123'
         self.val = 1
         self.time = 0
@@ -13,7 +14,7 @@ class GameOver(PauseMenu):
         self.calculated = False
         self.elapsed = 0
         self.currenttime = 0
-    def draw(self,score):
+    def draw(self,score): #Draws gameover screen, all score data, who got hit and the username save function
         if self.calculated:
             self.currenttime = int(datetime.now().strftime("%S"))
         self.screen.fill("black")
@@ -37,24 +38,18 @@ class GameOver(PauseMenu):
         pygame.draw.rect(self.screen,"white",usernamerect,1)
         usernametext = Text(self.username,usernamerect.center,self.screen,"lightblue","center",0,True)
         usernametext.draw()
-        if self.calculated and self.currenttime > self.time:
-            self.elapsed = self.currenttime - self.time
-        elif self.calculated and self.time > self.currenttime:
-            self.elapsed = self.currenttime + (60 - self.time)
-        if self.warn and self.elapsed < 1:
+        if time.time() - self.time > 3 and self.calculated:
+            self.warn = False
+            self.time = 0
+            self.calculated = False
+        if self.warn:
             warnText = Text("Identical Name Try Again",(self.width * 0.50,self.height * 0.85),self.screen,"blue",1)
             warnText.draw()
             if not self.calculated:
-                self.time = int(datetime.now().strftime("%S"))
+                self.time = time.time()
                 self.calculated = True
-        elif self.warn and self.elapsed > 1:
-            self.time = 0
-            self.currenttime = 0    
-            self.warn = False
-            self.calculated = False
-            self.elapsed = 0
 
-    def savefunction(self,score):
+    def savefunction(self,score): #Saving the username
         self.filename = "highscore.txt"
         w = open(self.filename,"a+")
         a = open(self.filename,"r")
@@ -65,7 +60,7 @@ class GameOver(PauseMenu):
         writescore = str(score)
         w.write(writescore+ ":" +self.username + "\n")
         w.close()
-        return True
+        return True #Retrieving top five scores from the textfile.
     def topfive(self):
         r = open("highscore.txt","r")
         lines = r.readlines()

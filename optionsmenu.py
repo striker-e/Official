@@ -2,7 +2,7 @@ import pygame
 from text import Text
 from gameover import GameOver
 class OptionsMenu():
-    def __init__(self,screen,width,height):
+    def __init__(self,screen,width,height):#Initialisations foe all base variables and loading of images.
         self.screen = screen
         self.width = width
         self.height = height
@@ -16,7 +16,7 @@ class OptionsMenu():
         self.twostate = True
     def clear_screen(self):
         self.screen.fill("black")
-    def draw(self,list):
+    def draw(self,list): #Draw function checks updates,retrieves files.
         aids_image_rect = self.aids_base_image.get_rect(midleft= (0,self.height * 0.50))
         if not self.onestate:
             colour = "white"
@@ -30,7 +30,7 @@ class OptionsMenu():
         yvalues = [self.height * 0.30,self.height * 0.40,self.height*0.50,self.height*0.60,self.height*0.70]
         highscore = Text("Highscores Below",(self.width * 0.85,self.height * 0.20),self.screen,"red",1,24)
         highscore.draw()
-        for i in range(len(list)):
+        for i in range(len(list)): #Takes 5 highscores and draws them all up with different coordinates
             text = Text(list[i].split(":")[0] + " " + (list[i].split(":")[1]).split("\n")[0],(self.width* 0.87,yvalues[i]),self.screen,"blue",1,32,True)
             text.draw()
         guidancetext = Text("Controls Shown Below",(self.width/3,self.height * 0.05),self.screen,"white")
@@ -40,7 +40,4 @@ class OptionsMenu():
         self.screen.blit(self.image,aids_image_rect)
         switchcontrols = Text('Switch Control Aid',(self.width/3,self.height * 0.10),self.screen,scolour)
         switchcontrols.draw()
-        # controlsimage = pygame.image.load('assets/controls.png')
-        # controlsimagerect = controlsimage.get_rect(center = (self.width/3, self.height * 0.25))
-        # self.screen.blit(controlsimage,controlsimagerect)
 

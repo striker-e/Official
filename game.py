@@ -1,7 +1,7 @@
 import pygame
 from player import Player
 from gamescreen import GameScreen
-class Game:
+class Game: #Class is not used at all
     def __init__(self,screen,width,height):
         self.screen = screen
         self.width = width

@@ -1,5 +1,5 @@
 import pygame
-class Text():
+class Text(): #Uses text class for easier displaying text with pygame onto the screen
     def __init__(self,text,rectpos,screen,colour,rect = "center",size = None,font = 0):
         self.string = text
         self.pos = rectpos
