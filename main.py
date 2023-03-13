@@ -42,7 +42,7 @@ class Game:
         elif not self.option: #Normal mode parameters.
             self.playersprite = Player(self.pos,"blue",self.normalkeys)
             self.player = pygame.sprite.GroupSingle(self.playersprite)
-            self.time = 400
+            self.time = 600
             self.timer = pygame.time.set_timer(alaser,self.time)
             self.aliencreation(rows = 7, cols = 10)
             
@@ -194,7 +194,6 @@ class Game:
                         laser.kill()
                     if len(self.all_aliens) > 60 and self.requiredtime > 0.12:
                         self.requiredtime -= 0.003
-                        print(self.requiredtime)
                     elif self.requiredtime > 0.07:
                         self.requiredtime -= 0.0001
 
